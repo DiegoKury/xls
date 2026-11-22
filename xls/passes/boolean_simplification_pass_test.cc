@@ -301,5 +301,16 @@ fn f(x: bits[3], y: bits[3], z: bits[3]) -> bits[3] {
 }
 #endif
 
+TEST_F(BooleanSimplificationPassTest, ZeroBitTautologyDoesNotCrash) {
+  auto p = CreatePackage();
+  FunctionBuilder fb(TestName(), p.get());
+  BValue x = fb.Param("x", p->GetBitsType(0));
+  BValue y = fb.Param("y", p->GetBitsType(0));
+  BValue nx = fb.Not(x);
+  fb.Or({x, nx, y});
+  XLS_ASSERT_OK_AND_ASSIGN(Function * f, fb.Build());
+  XLS_ASSERT_OK(Run(f).status());
+}
+
 }  // namespace
 }  // namespace xls
